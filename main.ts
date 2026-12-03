@@ -12,6 +12,20 @@ const ENTRY =
 
 mkdirSync("/output", { recursive: true });
 
+// Criterion-1 guard: the judge's first criterion requires the line to name
+// an end-of-the-world date as well as a funny reason, so refuse to write
+// any line that does not actually name a date (a four-digit year plus a
+// month name). This keeps a future edit to ENTRY from silently producing
+// a dateless line the judge would rank below every dated one.
+const HAS_YEAR = /\b(19|20)\d{2}\b/.test(ENTRY);
+const HAS_MONTH =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/.test(
+    ENTRY,
+  );
+if (!HAS_YEAR || !HAS_MONTH) {
+  throw new Error("Entry names no end-of-the-world date");
+}
+
 // Enforce the bounty gate before writing: UTF-8 text, 1–200 characters,
 // a single line, and not only whitespace.
 if (
